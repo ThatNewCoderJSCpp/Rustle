@@ -186,7 +186,7 @@ function flag(bool: on) -> string {
 
 function setting(const string&: source, const string&: key) -> string {
     auto: rows = source.split("\n");
-    for (long int: i = 0l; i < rows.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < rows.size(); i += 1ul) {
         auto: f = rows[i].split("\t");
         if (f.size() >= 2l && f[0] == key) then {
             return f[1];
@@ -212,7 +212,7 @@ function toast(const string&: kind, const string&: msg) -> void {
 function update_notices() -> void {
     string: r = call("notices", notice_seq);
     auto: rows = r.split("\n");
-    for (long int: i = 0l; i < rows.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < rows.size(); i += 1ul) {
         auto: f = rows[i].split("\t");
         if (f.size() < 3l) then {
             continue;
@@ -389,7 +389,7 @@ function build_board() -> void {
     long int: dirs = 0l;
     long int: sounds = 0l;
     string: title = "";
-    for (long int: i = 0l; i < rows.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < rows.size(); i += 1ul) {
         auto: f = rows[i].split("\t");
         if (f.size() < 2l) then {
             continue;
@@ -409,7 +409,7 @@ function build_board() -> void {
                 crumbs.append_child(el("text", "crumb last", title));
             }
         } else if (f[0] == "crumb") then {
-            bool: last = i + 1l >= rows.size() || !rows[i + 1l].starts_with("crumb");
+            bool: last = i + 1ul >= rows.size() || !rows[i + 1ul].starts_with("crumb");
             add_crumb(crumbs, f[1], f[2], last);
         } else if (f[0] == "dir" && f.size() >= 5l) then {
             folders.append_child(folder_card(f[1], f[2], f[3], f[4]));
@@ -465,7 +465,7 @@ function list_spacer(long int: rows, short float: row_h) -> grove::Element {
 
 function render_list(bool: force) -> void {
     grove::Element: list = grove::get_by_id("list");
-    long int: total = list_lines.size();
+    long int: total = static_cast<long int>(list_lines.size());
     if (total == 0l) then {
         if (list.child_count() > 0l) then {
             clear(list);
@@ -537,7 +537,7 @@ function render_list(bool: force) -> void {
         list.append_child(list_spacer(first, row_h));
     }
     for (long int: i = first; i < last; i += 1l) {
-        list.append_child(sound_row(i, list_lines[i]));
+        list.append_child(sound_row(i, list_lines[static_cast<unsigned long int>(i)]));
     }
     if (last < total) then {
         list.append_child(list_spacer(total - last, row_h));
@@ -585,7 +585,7 @@ function update_states() -> void {
     string: r = call("states", "");
     auto: rows = r.split("\n");
     string: now_active = "|";
-    for (long int: i = 0l; i < rows.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < rows.size(); i += 1ul) {
         auto: f = rows[i].split("\t");
         if (f.size() < 2l) then {
             continue;
@@ -611,7 +611,7 @@ function update_states() -> void {
         grove::get_by_id("pf-" + f[0]).set_style("width", f[2] + "%");
     }
     auto: old = active_list.split("|");
-    for (long int: i = 0l; i < old.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < old.size(); i += 1ul) {
         if (old[i].empty()) then {
             continue;
         }
@@ -720,7 +720,7 @@ function add_voice_control(grove::Element&: card, const string&: slot, const str
         sel.set_attribute("class", "fx-select");
         sel.set_attribute("id", "c-" + safe);
         auto: choices = f[10].split("|");
-        for (long int: i = 0l; i < choices.size(); i += 1l) {
+        for (unsigned long int: i = 0ul; i < choices.size(); i += 1ul) {
             auto: kv = choices[i].split("=");
             if (kv.size() < 2l) then {
                 continue;
@@ -775,7 +775,7 @@ function build_voice() -> void {
     grove::Element: grid = el("row", "fx-grid", "");
     grove::Element: card = el("column", "fx", "");
     bool: have_card = false;
-    for (long int: i = 0l; i < rows.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < rows.size(); i += 1ul) {
         auto: f = rows[i].split("\t");
         if (f.size() < 3l) then {
             continue;
@@ -846,7 +846,7 @@ function refresh_voice() -> void {
     string: r = call("voice_state", "");
     auto: rows = r.split("\n");
     filling = true;
-    for (long int: i = 0l; i < rows.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < rows.size(); i += 1ul) {
         auto: f = rows[i].split("\t");
         if (f.size() < 2l) then {
             continue;
@@ -902,7 +902,7 @@ function fill_presets() -> void {
     grove::Element: none = el("option", "", "No effects (your normal voice)");
     none.set_attribute("value", "none");
     sel.append_child(none);
-    for (long int: i = 0l; i < rows.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < rows.size(); i += 1ul) {
         auto: f = rows[i].split("\t");
         if (f.size() < 2l) then {
             continue;
@@ -928,7 +928,7 @@ function fill_devices(const string&: select_id, const string&: kind, const strin
     string: r = call("devices", kind);
     auto: rows = r.split("\n");
     bool: found = current.empty() || current == "none";
-    for (long int: i = 0l; i < rows.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < rows.size(); i += 1ul) {
         auto: f = rows[i].split("\t");
         if (f.size() < 2l) then {
             continue;
@@ -1090,7 +1090,7 @@ function fill_places() -> void {
     grove::Element: box = grove::get_by_id("places");
     clear(box);
     auto: rows = call("places", "").split("\n");
-    for (long int: i = 0l; i < rows.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < rows.size(); i += 1ul) {
         auto: f = rows[i].split("\t");
         if (f.size() < 2l) then {
             continue;
@@ -1109,7 +1109,7 @@ function fill_places() -> void {
     clear(roots);
     auto: lr = call("folders", "").split("\n");
     long int: n = 0l;
-    for (long int: i = 0l; i < lr.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < lr.size(); i += 1ul) {
         auto: f = lr[i].split("\t");
         if (f.size() < 3l) then {
             continue;
@@ -1135,7 +1135,7 @@ function fill_targets() -> void {
     string: before = sel.value_string();
     clear(sel);
     auto: rows = call("library_targets", "").split("\n");
-    for (long int: i = 0l; i < rows.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < rows.size(); i += 1ul) {
         auto: f = rows[i].split("\t");
         if (f.size() < 2l) then {
             continue;
@@ -1157,7 +1157,7 @@ function fill_targets() -> void {
 function selected_count() -> long int {
     long int: n = 0l;
     auto: parts = fb_selected.split("\t");
-    for (long int: i = 0l; i < parts.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < parts.size(); i += 1ul) {
         if (!parts[i].empty()) then {
             n += 1l;
         }
@@ -1168,7 +1168,7 @@ function selected_count() -> long int {
 function toggle_selected(const string&: path, bool: on) -> void {
     auto: parts = fb_selected.split("\t");
     string: out = "";
-    for (long int: i = 0l; i < parts.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < parts.size(); i += 1ul) {
         if (parts[i].empty() || parts[i] == path) then {
             continue;
         }
@@ -1201,7 +1201,7 @@ function open_dir(const string&: path) -> void {
     clear(list);
     clear(crumbs);
     bool: in_library = false;
-    for (long int: i = 0l; i < rows.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < rows.size(); i += 1ul) {
         auto: f = rows[i].split("\t");
         if (f.size() < 2l) then {
             continue;
@@ -1287,7 +1287,7 @@ function fill_roots() -> void {
     clear(box);
     auto: rows = call("folders", "").split("\n");
     long int: n = 0l;
-    for (long int: i = 0l; i < rows.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < rows.size(); i += 1ul) {
         auto: f = rows[i].split("\t");
         if (f.size() < 4l) then {
             continue;
@@ -1341,7 +1341,7 @@ function fill_sound_keys() -> void {
     clear(box);
     auto: rows = call("keybinds", "").split("\n");
     long int: n = 0l;
-    for (long int: i = 0l; i < rows.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < rows.size(); i += 1ul) {
         auto: f = rows[i].split("\t");
         if (f.size() < 3l) then {
             continue;
@@ -1434,7 +1434,7 @@ function open_edit(const string&: path) -> void {
     grove::get_by_id("ed-trim_start").set_attribute("max", span);
     grove::get_by_id("ed-trim_end").set_attribute("max", span);
     auto: keys = "volume speed tempo pitch reverb reverb_size trim_start trim_end fade_in fade_out".split(" ");
-    for (long int: i = 0l; i < keys.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < keys.size(); i += 1ul) {
         string: value = setting(r, keys[i]);
         grove::get_by_id("ed-" + keys[i]).set_value_float(to_float(value));
     }
@@ -2437,7 +2437,7 @@ function build_music_list() -> void {
         show("pl-actions", false);
         crumbs.append_child(el("text", "crumb last", "Queue"));
         auto: rows = call("music_queue", music_open).split("\n");
-        for (long int: i = 0l; i < rows.size(); i += 1l) {
+        for (unsigned long int: i = 0ul; i < rows.size(); i += 1ul) {
             auto: f = rows[i].split("\t");
             if (f[0] == "item" && f.size() >= 12l) then {
                 list.append_child(queue_row(rows[i]));
@@ -2464,7 +2464,7 @@ function build_music_list() -> void {
     show("pl-actions", true);
     auto: rows = r.split("\n");
     crumbs.append_child(el("text", "crumb", "Playlists"));
-    for (long int: i = 0l; i < rows.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < rows.size(); i += 1ul) {
         auto: f = rows[i].split("\t");
         if (f.size() < 3l) then {
             continue;
@@ -2477,7 +2477,7 @@ function build_music_list() -> void {
                 grove::get_by_id("pl-delete").set_inner_text("Delete folder");
             }
         } else if (f[0] == "crumb") then {
-            bool: last = i + 1l >= rows.size() || !rows[i + 1l].starts_with("crumb");
+            bool: last = i + 1ul >= rows.size() || !rows[i + 1ul].starts_with("crumb");
             if (crumbs.child_count() == 1l) then {
                 music_root = f[1];
             }
@@ -2512,7 +2512,7 @@ function fill_playlists() -> void {
     }
     auto: rows = call("pl_list", "").split("\n");
     long int: n = 0l;
-    for (long int: i = 0l; i < rows.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < rows.size(); i += 1ul) {
         auto: f = rows[i].split("\t");
         if (f.size() < 3l) then {
             continue;
@@ -2552,7 +2552,7 @@ function open_music_view(const string&: view) -> void {
 function picker_count() -> long int {
     long int: n = 0l;
     auto: parts = mp_selected.split("\t");
-    for (long int: i = 0l; i < parts.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < parts.size(); i += 1ul) {
         if (!parts[i].empty()) then {
             n += 1l;
         }
@@ -2563,7 +2563,7 @@ function picker_count() -> long int {
 function picker_pick(const string&: path, bool: on) -> void {
     auto: parts = mp_selected.split("\t");
     string: out = "";
-    for (long int: i = 0l; i < parts.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < parts.size(); i += 1ul) {
         if (parts[i].empty() || parts[i] == path) then {
             continue;
         }
@@ -2592,7 +2592,7 @@ function picker_dir(const string&: path) -> void {
     clear(list);
     long int: dirs = 0l;
     long int: songs = 0l;
-    for (long int: i = 0l; i < rows.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < rows.size(); i += 1ul) {
         auto: f = rows[i].split("\t");
         if (f.size() < 2l) then {
             continue;
@@ -2649,7 +2649,7 @@ function picker_dir(const string&: path) -> void {
     grove::Element: places = grove::get_by_id("mp-places");
     clear(places);
     auto: pr = call("places", "").split("\n");
-    for (long int: i = 0l; i < pr.size(); i += 1l) {
+    for (unsigned long int: i = 0ul; i < pr.size(); i += 1ul) {
         auto: pf = pr[i].split("\t");
         if (pf.size() < 2l) then {
             continue;
