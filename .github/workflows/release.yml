@@ -90,7 +90,7 @@ jobs:
           grep "built-in window ok, 1 compiled script" check.txt
           mkdir -p smoke/data
           env -i PATH=/usr/bin:/bin HOME=$PWD/smoke/home RUSTLE_CONFIG_DIR=$PWD/smoke/data FIZMO_AUDIO_BACKEND=null \
-            timeout 20 xvfb-run -a $app/rustle > smoke/run.log 2>&1 || status=$?
+            xvfb-run -a timeout 20 $app/rustle > smoke/run.log 2>&1 || status=$?
           cat smoke/run.log
           if [ "${status:-0}" != "124" ]; then
             echo "::error::rustle should keep its window open until it's closed (exit status ${status:-0})"

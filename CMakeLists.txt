@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.18)
-project(rustle VERSION 1.0.4 DESCRIPTION "Rustle: a soundboard and voice changer for Linux, Windows and macOS built with Fizmo, Grove and Walnut" LANGUAGES C CXX)
+project(rustle VERSION 1.0.5 DESCRIPTION "Rustle: a soundboard and voice changer for Linux, Windows and macOS built with Fizmo, Grove and Walnut" LANGUAGES C CXX)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)

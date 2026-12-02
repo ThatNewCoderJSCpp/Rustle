@@ -49,7 +49,7 @@ jobs:
           grep "neutral is transparent" check.txt
           if [ -x build/bin/grove ]; then build/bin/grove check UI/rustle.grove; fi
           mkdir -p smoke
-          RUSTLE_CONFIG_DIR=$PWD/smoke RUSTLE_CONTROL_SOCKET=$PWD/smoke/ctl.sock timeout 20 xvfb-run -a build/bin/rustle > smoke/run.log 2>&1 || status=$?
+          RUSTLE_CONFIG_DIR=$PWD/smoke RUSTLE_CONTROL_SOCKET=$PWD/smoke/ctl.sock xvfb-run -a timeout 20 build/bin/rustle > smoke/run.log 2>&1 || status=$?
           cat smoke/run.log
           if [ "${status:-0}" != "124" ]; then
             echo "::error::rustle should keep its window open until it's closed (exit status ${status:-0})"
