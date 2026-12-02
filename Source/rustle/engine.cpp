@@ -39,6 +39,22 @@ std::vector<fa::DeviceInfo> usable_devices(fa::DeviceKind kind) {
     return out;
 }
 
+std::string pick_default_device(const std::vector<fa::DeviceInfo>& usable, const std::string& previous) {
+    for (const fa::DeviceInfo& d : usable) {
+        if (d.is_default) return d.id;
+    }
+    if (has_device(usable, previous)) return previous;
+    return usable.empty() ? std::string() : usable.front().id;
+}
+
+bool has_device(const std::vector<fa::DeviceInfo>& list, const std::string& id) {
+    if (id.empty()) return false;
+    for (const fa::DeviceInfo& d : list) {
+        if (d.id == id) return true;
+    }
+    return false;
+}
+
 Engine::Engine() = default;
 
 Engine::~Engine() {
@@ -132,6 +148,7 @@ bool Engine::start(const EngineConfig& config, std::string* error) {
         sc.channels = 2;
         sc.latency_ms = config.latency_ms;
         sc.name = "Rustle (to me)";
+        sc.pin_device = !config.monitor_device.empty();
         std::string why;
         if (m_monitor.open_playback(sc, [this](float* out, std::size_t frames) { render_monitor(out, frames); }, &why) && m_monitor.start(&why)) {
             m_monitor_status.running = true;
@@ -155,6 +172,7 @@ bool Engine::start(const EngineConfig& config, std::string* error) {
         sc.channels = 1;
         sc.latency_ms = config.latency_ms;
         sc.name = "Rustle (microphone)";
+        sc.pin_device = !config.input_device.empty();
         std::string why;
         if (m_capture.open_capture(sc, [this](const float* in, std::size_t frames) { process_capture(in, frames, m_capture.channels()); }, &why) && m_capture.start(&why)) {
             m_capture_status.running = true;

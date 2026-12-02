@@ -192,6 +192,8 @@ private:
 
 std::vector<fizmo::audio::DeviceInfo> usable_devices(fizmo::audio::DeviceKind kind);
 bool is_rustle_device(const std::string& id);
+std::string pick_default_device(const std::vector<fizmo::audio::DeviceInfo>& usable, const std::string& previous);
+bool has_device(const std::vector<fizmo::audio::DeviceInfo>& list, const std::string& id);
 
 } // namespace rustle
 

@@ -169,7 +169,7 @@
                             <div class="spacer"></div>
                             <input_bool id="auto-mode" switch checked>Automatic</input_bool>
                         </row>
-                        <p id="auto-hint" class="hint">Automatic picks your default microphone and speakers, makes the Rustle Mic, and fixes things if a device goes away.</p>
+                        <p id="auto-hint" class="hint">Automatic makes the Rustle Mic and fixes things if a device goes away. Rustle uses the microphone and speakers you pick below, or your defaults if you leave them on Default. It never listens to Rustle Mic itself, even if Rustle Mic is your system input.</p>
                         <row class="status-row"><text id="st-vmic-dot" class="status-dot">&#9679;</text><text class="k">Rustle Mic</text><text id="st-vmic" class="v"></text></row>
                         <row class="status-row"><text id="st-mic-dot" class="status-dot">&#9679;</text><text class="k">Microphone</text><text id="st-mic" class="v"></text></row>
                         <row class="status-row"><text id="st-send-dot" class="status-dot">&#9679;</text><text class="k">To others</text><text id="st-send" class="v"></text></row>

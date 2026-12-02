@@ -530,9 +530,9 @@ void Session::apply_audio(bool quiet) {
     EngineConfig c;
     c.sample_rate = k_rate;
     c.capture = s.input_device != "none";
-    c.input_device = s.auto_mode || s.input_device == "none" ? std::string() : s.input_device;
+    c.input_device = s.input_device == "none" || is_rustle_device(s.input_device) ? std::string() : s.input_device;
     c.monitor = s.monitor_device != "none";
-    c.monitor_device = s.auto_mode || s.monitor_device == "none" ? std::string() : s.monitor_device;
+    c.monitor_device = s.monitor_device == "none" || is_rustle_device(s.monitor_device) ? std::string() : s.monitor_device;
     std::string vmic_message;
     bool vmic_ready = false;
     const bool want_vmic = m_options.virtual_mic && VirtualMic::platform_supported() && (s.virtual_mic || s.auto_mode);
@@ -564,14 +564,22 @@ void Session::apply_audio(bool quiet) {
         if (c.capture && c.input_device.empty() && is_rustle_device(default_source)) {
             const std::vector<fa::DeviceInfo> inputs = usable_devices(fa::DeviceKind::input);
             if (inputs.empty()) c.capture = false;
-            else c.input_device = inputs.front().id;
+            else c.input_device = pick_default_device(inputs, m_last_input);
         }
         if (c.monitor && c.monitor_device.empty() && is_rustle_device(default_sink)) {
             const std::vector<fa::DeviceInfo> outputs = usable_devices(fa::DeviceKind::output);
             if (outputs.empty()) c.monitor = false;
-            else c.monitor_device = outputs.front().id;
+            else c.monitor_device = pick_default_device(outputs, m_last_monitor);
         }
     }
+    m_follow_input = c.capture && (s.input_device.empty() || is_rustle_device(s.input_device));
+    m_follow_monitor = c.monitor && (s.monitor_device.empty() || is_rustle_device(s.monitor_device));
+    if (m_follow_input && c.input_device.empty()) c.input_device = pick_default_device(usable_devices(fa::DeviceKind::input), m_last_input);
+    if (m_follow_monitor && c.monitor_device.empty()) c.monitor_device = pick_default_device(usable_devices(fa::DeviceKind::output), m_last_monitor);
+    if (!c.input_device.empty()) m_last_input = c.input_device;
+    if (!c.monitor_device.empty()) m_last_monitor = c.monitor_device;
+    m_input_missing = c.capture && !m_follow_input && !has_device(usable_devices(fa::DeviceKind::input), c.input_device);
+    m_monitor_missing = c.monitor && !m_follow_monitor && !has_device(usable_devices(fa::DeviceKind::output), c.monitor_device);
     std::string why;
     const bool ok = m_engine.start(c, &why);
     const bool nothing = !m_engine.capture_status().running && !m_engine.send_status().running && !m_engine.monitor_status().running;
@@ -584,6 +592,29 @@ void Session::apply_audio(bool quiet) {
         m_vmic_message = vmic_message;
     }
     refresh_virtual_mic_state();
+}
+
+bool Session::audio_routes_changed() {
+    const EngineConfig& c = m_engine.config();
+    if (c.capture) {
+        const std::vector<fa::DeviceInfo> inputs = usable_devices(fa::DeviceKind::input);
+        if (m_follow_input) {
+            const std::string want = pick_default_device(inputs, m_last_input);
+            if (!want.empty() && want != c.input_device) return true;
+        } else if (m_input_missing && has_device(inputs, c.input_device)) {
+            return true;
+        }
+    }
+    if (c.monitor) {
+        const std::vector<fa::DeviceInfo> outputs = usable_devices(fa::DeviceKind::output);
+        if (m_follow_monitor) {
+            const std::string want = pick_default_device(outputs, m_last_monitor);
+            if (!want.empty() && want != c.monitor_device) return true;
+        } else if (m_monitor_missing && has_device(outputs, c.monitor_device)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 void Session::apply_levels() {
@@ -791,10 +822,12 @@ void Session::tick() {
     if (m_options.audio && now - m_last_heal > std::chrono::seconds(2)) {
         m_last_heal = now;
         const bool want_vmic = m_options.virtual_mic && VirtualMic::platform_supported() && (m_settings.virtual_mic || m_settings.auto_mode);
-        if (m_engine.any_stream_failed() && m_settings.auto_mode) {
-            notice("info", "A sound device stopped working, so Rustle restarted its audio.");
+        if (m_engine.any_stream_failed()) {
+            notice("info", "A sound device stopped working or was moved, so Rustle restarted its audio.");
             apply_audio();
         } else if (m_audio_down) {
+            apply_audio(true);
+        } else if (audio_routes_changed()) {
             apply_audio(true);
         } else if (m_options.virtual_mic) {
             refresh_virtual_mic_state();

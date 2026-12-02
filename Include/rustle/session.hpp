@@ -190,6 +190,8 @@ private:
     void music_finished();
     std::string control_music(const std::string& cmd, const std::string& rest);
 
+    bool audio_routes_changed();
+
     void queue_key(const std::string& action, bool pressed);
     void run_action(const std::string& action, bool pressed);
 
@@ -246,6 +248,12 @@ private:
     bool m_music_dirty = false;
     std::uint64_t m_music_rev = 1;
     bool m_audio_down = false;
+    bool m_follow_input = false;
+    bool m_follow_monitor = false;
+    std::string m_last_input;
+    std::string m_last_monitor;
+    bool m_input_missing = false;
+    bool m_monitor_missing = false;
 };
 
 } // namespace rustle
